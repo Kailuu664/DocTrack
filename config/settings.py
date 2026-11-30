@@ -110,6 +110,9 @@ if not DEBUG and (SECRET_KEY == "dev-only-insecure-key-change-me" or len(SECRET_
 # address stays off GitHub and out of everybody else's checkout.
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS",
                          "localhost,127.0.0.1,[::1],testserver,192.168.1.119")
+for variable in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
+    if vercel_host := env(variable):
+        ALLOWED_HOSTS.append(vercel_host)
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 
 ROOT_URLCONF = "config.urls"
