@@ -1,4 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "python manage.py check --deploy --fail-level ERROR"
+  "regions": ["sin1"],
+  "buildCommand": "python manage.py check --deploy --fail-level ERROR && python manage.py migrate --noinput"
 }
