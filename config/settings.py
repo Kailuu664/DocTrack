@@ -575,10 +575,15 @@ EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL",
                          "UDM DocTrack <no-reply@udm.edu.ph>")
-EMAIL_CONFIGURED = (
-    EMAIL_BACKEND != "django.core.mail.backends.console.EmailBackend"
-    and bool(EMAIL_HOST)
-)
+AZURE_EMAIL_BACKEND = "apps.accounts.azure_email.AzureEmailBackend"
+AZURE_EMAIL_CONNECTION_STRING = env("AZURE_EMAIL_CONNECTION_STRING", "")
+if EMAIL_BACKEND == AZURE_EMAIL_BACKEND:
+    EMAIL_CONFIGURED = bool(AZURE_EMAIL_CONNECTION_STRING and env("DEFAULT_FROM_EMAIL"))
+else:
+    EMAIL_CONFIGURED = (
+        EMAIL_BACKEND != "django.core.mail.backends.console.EmailBackend"
+        and bool(EMAIL_HOST)
+    )
 EMAIL_OTP_REQUIRED = env_bool('EMAIL_OTP_REQUIRED', True)
 
 

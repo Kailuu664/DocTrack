@@ -45,7 +45,9 @@ def deployment_configuration(app_configs, **kwargs):
     if not getattr(settings, "ENABLE_CSP", False):
         errors.append(Error("Content Security Policy is disabled.", hint="Set ENABLE_CSP=True in the production environment.", id="doctrack.E004"))
     if settings.EMAIL_BACKEND == "django.core.mail.backends.console.EmailBackend":
-        errors.append(Error("EMAIL_BACKEND is the console backend.", hint="Set EMAIL_BACKEND to smtp.EmailBackend and provide EMAIL_HOST, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, and EMAIL_PORT.", id="doctrack.E005"))
+        errors.append(Error("EMAIL_BACKEND is the console backend.", hint="Configure SMTP or Azure Communication Services for sign-in email.", id="doctrack.E005"))
+    if settings.EMAIL_BACKEND == settings.AZURE_EMAIL_BACKEND and not settings.EMAIL_CONFIGURED:
+        errors.append(Error("Azure email is missing its connection string or sender.", hint="Set AZURE_EMAIL_CONNECTION_STRING and DEFAULT_FROM_EMAIL.", id="doctrack.E022"))
     if not getattr(settings, "SECURE_SSL_REDIRECT", False):
         errors.append(Error("HTTPS redirect is disabled.", hint="Set SECURE_SSL_REDIRECT=True in the production environment.", id="doctrack.E006"))
     storage = settings.STORAGES["default"]
@@ -55,6 +57,8 @@ def deployment_configuration(app_configs, **kwargs):
             errors.append(Error("Cloud storage was selected but its package is missing.", id="doctrack.E014"))
     elif settings.FILE_STORAGE_BACKEND == "s3" and not options.get("bucket_name"):
         errors.append(Error("The private storage bucket name is missing.", id="doctrack.E015"))
+    elif settings.FILE_STORAGE_BACKEND == "azure" and not all(options.get(key) for key in ("account_name", "account_key", "azure_container")):
+        errors.append(Error("Private Azure Blob storage is missing its account, key, or container.", hint="Set AZURE_ACCOUNT_NAME, AZURE_ACCOUNT_KEY, and AZURE_CONTAINER.", id="doctrack.E023"))
     if settings.EMAIL_BACKEND == "django.core.mail.backends.smtp.EmailBackend" and (not settings.EMAIL_HOST or not settings.EMAIL_USE_TLS):
         errors.append(Error("Production SMTP requires a host and encrypted transport.", id="doctrack.E016"))
     if not settings.ENABLE_AXES:

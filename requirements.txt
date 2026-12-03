@@ -44,6 +44,7 @@ segno>=1.6.1,<2.0
 
 # --- File storage (only needed when STORAGE_BACKEND is not "local") --------
 django-storages[azure,s3]>=1.14.4,<2.0 # Azure Blob and Cloudflare R2 / S3-compatible storage
+azure-communication-email>=1.0,<2.0  # HTTPS email delivery for Vercel
 
 # --- Production server -----------------------------------------------------
 gunicorn>=23.0.0,<24.0
